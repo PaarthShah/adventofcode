@@ -1,17 +1,25 @@
 # https://adventofcode.com/2026/day/2
 import aoc
 
-let waypoints = {'r': 0, 'o': 1, 'y': 2, 'g': 3, 'b': 4, 'v': 5}.toTable
+const colors = "roygbv"
 
-proc partOne(input: string): int =
-  var current = waypoints['r']
-  for color in input:
-    let target = waypoints[color]
-    let distance = (target - current + 6) mod 6
-    result += (if distance == 0: 6 else: distance)
-    current = target
+proc routeLength(route: string): int =
+  ## Steps travelled forward around the colour ring, starting at 'r'.
+  ## Landing on the colour you're already on is a full lap (6).
+  var current = 'r'
+  for color in route:
+    result += floorMod(colors.find(color) - colors.find(current) - 1, colors.len) + 1
+    current = color
+
+proc partOne(input: string): auto =
+  routeLength(input)
 
 proc partTwo(input: string): auto =
-  0
+  # Group each colour together, walking the ring backwards from 'r'
+  # (r, v, b, g, y, o): repeats cost 6 and every colour change costs 5.
+  input
+    .sortedByIt(floorMod(-colors.find(it), colors.len))
+    .join
+    .routeLength
 
 solve "Fulminating Farmland", partOne, partTwo
