@@ -2,18 +2,19 @@
 import aoc
 
 proc threeMostCommonIds(input: string, order: SortOrder): int =
-  var numbers = input
-    .strip
+  input
     .splitLines
     .map(parseInt)
     .toCountTable
-  numbers.sort(order)
-  numbers.keys.toSeq[0..2].prod
+    .dup(sort(order))
+    .keys
+    .toSeq[0..2]
+    .prod
 
 proc partOne(input: string): auto =
-  threeMostCommonIds(input, SortOrder.Descending)
+  threeMostCommonIds(input, Descending)
 
 proc partTwo(input: string): auto =
-  threeMostCommonIds(input, SortOrder.Ascending)
+  threeMostCommonIds(input, Ascending)
 
 solve "Dusty Shed", partOne, partTwo
