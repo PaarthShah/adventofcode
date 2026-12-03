@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Builds the aoc tool (tools/aoc.nim) when its sources changed, then runs it.
+set -euo pipefail
+cd "$(dirname "$0")"
+bin=build/bin/aoc
+if [[ ! -x $bin ]] || [[ -n $(find tools lib config.nims -name '*.nim*' -newer "$bin" -print -quit) ]]; then
+  mkdir -p build/bin
+  nim c -d:release -d:ssl --hints:off --nimcache:build/nimcache/aoc -o:"$bin" tools/aoc.nim >&2
+fi
+exec "$bin" "$@"

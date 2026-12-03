@@ -1,0 +1,15 @@
+# nim binaries, nimcache and the generated website
+build/
+nimcache/
+
+# puzzle inputs are not to be shared (https://adventofcode.com/about),
+# and we keep the accepted answers private too
+**/input.in
+**/input.refout
+
+# session cookie for ./aoc update / upload
+.session
+
+docs/node_modules
+
+.idea/
