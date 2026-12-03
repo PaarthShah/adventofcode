@@ -12,4 +12,5 @@ nimcache/
 
 docs/node_modules
 
-.idea/
+.idea/*
+!.idea/runConfigurations/
