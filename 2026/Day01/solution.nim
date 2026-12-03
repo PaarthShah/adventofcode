@@ -10,7 +10,7 @@ proc threeMostCommonIds(input: string, order: SortOrder): int =
   numbers.sort(order)
   numbers.keys.toSeq[0..2].prod
 
-proc partOne(input: string): int =
+proc partOne(input: string): auto =
   threeMostCommonIds(input, SortOrder.Descending)
 
 proc partTwo(input: string): auto =
