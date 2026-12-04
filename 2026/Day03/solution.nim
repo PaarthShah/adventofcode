@@ -5,8 +5,9 @@ type Tile = enum
   Ground = "."
   Tree = "#"
 
-type Square = object
-  r1, c1, r2, c2: int
+type Point = tuple[r, c: int]
+
+type Square = array[4, Point] ## Corners in order around the square.
 
 type Map* = object
   size*: int
@@ -25,31 +26,55 @@ proc parseGrid*(input: string): Map =
 
   Map(size: size, tiles: tiles)
 
+proc `+`(a, b: Point): Point =
+  (a.r + b.r, a.c + b.c)
+
+proc `-`(a, b: Point): Point =
+  (a.r - b.r, a.c - b.c)
+
 proc `[]`*(map: Map, r, c: int): Tile {.inline.} =
   map.tiles[r * map.size + c]
 
+proc `[]`(map: Map, p: Point): Tile {.inline.} =
+  map[p.r, p.c]
+
+proc contains(map: Map, p: Point): bool =
+  p.r in 0 ..< map.size and p.c in 0 ..< map.size
+
+proc trees(map: Map): seq[Point] =
+  ## Tree positions in row-major order.
+  for r in 0 ..< map.size:
+    for c in 0 ..< map.size:
+      if map[r, c] == Tree:
+        result.add((r, c))
+
 iterator squares(map: Map): Square =
-  ## Every axis-aligned square (side >= 1) whose four corners are trees.
-  ## Each pair of trees on the same row forms a top edge; the side length
-  ## then fixes where the two bottom corners must be.
-  for r1 in 0 ..< map.size:
-    for c1 in 0 ..< map.size:
-      if map[r1, c1] != Tree:
+  ## Every square, at any rotation, whose four corners are trees.
+  ## Each pair of trees p, q is tried as an edge; turning the edge 90° gives
+  ## the other two corners. Every square has exactly one edge pointing
+  ## right and not upwards that has the square on its turned side, so only
+  ## those edges are tried and each square is found once.
+  let trees = map.trees
+  for i in 0 ..< trees.len:
+    for j in i + 1 ..< trees.len:
+      let p = trees[i]
+      let q = trees[j]
+      let edge = q - p # row-major order already guarantees edge.r >= 0
+      if edge.c < 1:
         continue
-      for c2 in c1 + 1 ..< map.size:
-        let r2 = r1 + (c2 - c1)
-        if r2 >= map.size:
-          break
-        if map[r1, c2] == Tree and map[r2, c1] == Tree and map[r2, c2] == Tree:
-          yield Square(r1: r1, c1: c1, r2: r2, c2: c2)
+      let turn: Point = (edge.c, -edge.r)
+      let (s, t) = (q + turn, p + turn)
+      if s in map and t in map and map[s] == Tree and map[t] == Tree:
+        yield [p, q, s, t]
 
-proc partOne(input: string): auto =
-  var count = 0
+proc partOne(input: string): int =
+  # Only squares aligned with the grid: top edge along a single row
+  for square in input.parseGrid.squares:
+    if square[0].r == square[1].r:
+      inc result
+
+proc partTwo(input: string): int =
   for _ in input.parseGrid.squares:
-    inc count
-  count
-
-proc partTwo(input: string): auto =
-  0
+    inc result
 
 solve "Foggy Forest", partOne, partTwo
